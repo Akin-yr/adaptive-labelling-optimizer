@@ -1,0 +1,32 @@
+site_name: Adaptive Modeling Optimizer R&D
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: indigo
+    accent: cyan
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - content.code.copy
+nav:
+  - Tổng quan: index.md
+  - "Giai đoạn 1: Mô phỏng": phase1-simulation.md
+  - "Giai đoạn 2: Giới hạn Snorkel": phase2-limitations.md
+  - "Giai đoạn 3: Độ lại MO": phase3-optimizer.md
+  - "API & Production": api-deployment.md
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - attr_list
+  - md_in_html
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com
