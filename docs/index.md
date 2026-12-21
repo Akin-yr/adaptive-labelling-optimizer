@@ -1,38 +1,65 @@
-# Adaptive Modeling Optimizer (MO) cho Weak Supervision
+# Adaptive Causal-WS: Gộp nhãn yếu từ hội đồng SLM
 
 !!! note "Mục đích dự án"
-    Xây dựng module tối ưu hóa gộp nhãn **độc lập miền dữ liệu (domain-agnostic)**, nhận đầu vào là ma trận nhãn rời rạc $\Lambda \in \{-1, 0, \dots, K-1\}^{N \times M}$ bất kỳ và tự động điều chỉnh chiến lược ước lượng xác suất mềm $P \in \mathbb{R}^{N \times K}$.
+    Xây dựng pipeline gộp nhãn yếu **độc lập miền dữ liệu (domain-agnostic)** cho các Labeling Function (LF) là mô hình ngôn ngữ nhỏ (SLM, 3B–8B) chạy cục bộ. Pipeline nhận ma trận nhãn rời rạc $\Lambda \in \{-1, 0, \dots, K-1\}^{N \times M}$ (với $-1$ là `ABSTAIN`) và trả về nhãn mềm đã hiệu chỉnh $P \in \Delta^{K-1}$ cho từng mẫu.
 
-## Động lực thực tế
+    Chuỗi biến đổi dữ liệu: $\Lambda_{\text{raw}} \xrightarrow{\text{CausalScore Gate}} \Lambda_{\text{causal}} \xrightarrow{\text{Adaptive MO}} P$.
+
+## Ba lỗi mà dự án giải quyết
 <div class="grid cards" markdown>
 
--   :material-text-short: **Dữ liệu ngắn & Nhiễu**
+-   :material-alert-decagram: **1. Đồng thuận giả (False Agreement)**
 
     ---
 
-    Token viết tắt, không dấu, số lượng lớp lớn ($K \ge 50$) dẫn đến ma trận $\Lambda$ cực thưa (tỷ lệ `Abstain` cao).
+    Nhiều SLM có dữ liệu tiền huấn luyện tương tự nên cùng bám vào một từ khóa bẫy (*spurious lexical cue*) và bỏ phiếu giống nhau. `LabelModel` chỉ nhìn ma trận $\Lambda$ nên coi đó là đồng thuận đúng, dẫn đến khuếch đại sai số. Đây là lỗi **mới** so với các LF viết tay.
 
--   :material-link-variant: **LFs không độc lập**
-
-    ---
-
-    Các hàm gán nhãn thường dùng chung từ điển hoặc embedding, gây lỗi "đếm đôi" và làm `LabelModel` quá tự tin.
-
--   :material-chart-bell-curve: **Lớp hiếm (Long-tail)**
+-   :material-chart-bell-curve: **2. Hiệp phương sai suy biến (Ill-conditioned Covariance)**
 
     ---
 
-    Ma trận hiệp phương sai ước lượng dễ bị suy biến (ill-conditioned) ở các lớp ít tín hiệu chéo.
+    Với số lớp lớn ($K \ge 50$), phân phối đuôi dài và ma trận thưa, các khối hiệp phương sai của lớp hiếm có số điều kiện $\kappa(O)$ tăng vọt, làm bộ giải cố định mất ổn định.
+
+-   :material-link-variant: **3. LFs không độc lập có điều kiện**
+
+    ---
+
+    Các LF dùng chung từ điển, embedding hoặc prompt gây lỗi "đếm đôi", làm nhãn mềm quá tự tin (ECE cao).
 
 </div>
 
-## Kiến trúc tổng thể
+!!! info "Thứ tự nhân quả"
+    Lỗi 1 phải được xử lý **trước** lỗi 2 và 3: tín hiệu phản thực không thể khôi phục từ ma trận $\Lambda$, nên phải chặn đồng thuận giả bằng cổng `CausalScore` trước khi ước lượng hiệp phương sai.
+
+## Kiến trúc tổng thể: 3 Stage và 2 điểm vào
 ```mermaid
 flowchart LR
-    A[Ma trận nhãn L<br/>N x M] --> B[Matrix Profiler<br/>Đo Sparsity, NMI, Condition Number]
-    B --> C{Adaptive Router}
-    C -->|Lớp giàu tín hiệu| D[De-correlated LabelModel]
-    C -->|Lớp hiếm / thưa| E[Smoothed Majority Vote]
-    D & E --> F[Post-hoc Calibrator<br/>Temperature Scaling]
-    F --> G[Soft Labels P<br/>Đã hiệu chỉnh ECE]
+    X["Văn bản gốc X<br/>(Setting S2)"] --> S1["Stage 1: Multi-SLM LFs<br/>experiments/"]
+    S1 --> RAW["Λ_raw + rationale spans C_ij<br/>+ P_SLM(ŷ|x)"]
+    RAW --> S2["Stage 2: CausalScore Gate<br/>src/causal_gate.py"]
+    S2 --> CAUS["Λ_causal<br/>ma trận sạch"]
+    W["WRENCH: chỉ có Λ_raw<br/>(Setting S1, không có spans)"] -.->|"S1: bỏ qua gate<br/>Λ_causal = Λ_raw"| CAUS
+    CAUS --> PROF
+    subgraph S3["Stage 3: Adaptive MO"]
+        PROF["profiler.py<br/>sparsity, NMI, κ(O)"] --> ROUT["router.py<br/>tỉa NMI + head/tail"]
+        ROUT --> CAL["calibrator.py<br/>Temperature Scaling"]
+    end
+    CAL --> OUT["Nhãn mềm P (N×K)<br/>đã hiệu chỉnh ECE"]
 ```
+
+| Stage | Vị trí | Vai trò |
+| :--- | :--- | :--- |
+| Stage 1 | `experiments/` | Hội đồng SLM cục bộ sinh $\Lambda_{\text{raw}}$, rationale span $C_{ij}$ và xác suất thô $P_{\text{SLM}}(\hat{y}_{ij}\mid x_i)$ |
+| Stage 2 | `src/causal_gate.py` | Cổng cứng `CausalScore`: ép phiếu không có nguyên nhân thật về `ABSTAIN` |
+| Stage 3 | `src/profiler.py`, `router.py`, `calibrator.py`, `optimizer.py` | Adaptive MO: chẩn đoán ma trận, tỉa LF, rẽ nhánh theo lớp, hiệu chỉnh xác suất |
+
+## Hai kịch bản đầu vào thực nghiệm
+!!! abstract "Setting S1 và S2"
+    * **S1 (WRENCH):** ma trận $\Lambda_{\text{raw}}$ có sẵn, **không có spans** nên cổng không áp dụng được ($\Lambda_{\text{causal}} = \Lambda_{\text{raw}}$); chỉ chạy Stage 3. Dùng để kiểm tra riêng `HybridRouter` và `Calibrator`.
+    * **S2 (văn bản gốc):** chạy đủ Stage 1, 2, 3 trên văn bản $X$. Dùng để kiểm tra cả `CausalScore` Gate lẫn Adaptive MO.
+
+## Điều hướng
+* [Giai đoạn 1](phase1-simulation.md): mô phỏng có kiểm soát và Pilot 500 mẫu.
+* [Giai đoạn 2](phase2-limitations.md): hai điểm gãy và vì sao các baseline hiện có không đủ.
+* [Giai đoạn 3](phase3-optimizer.md): đặc tả 5 module và kế hoạch Ablation 2×2.
+* [API & Production](api-deployment.md): ví dụ gọi API cho S1 và S2.

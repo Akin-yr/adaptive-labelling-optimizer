@@ -2,7 +2,8 @@ import json
 import os
 import time
 import tracemalloc
-import numpy as np 
+import numpy as np
+import mlflow
 
 from sklearn.metrics import f1_score
 from snorkel.labeling.model import LabelModel, MajorityLabelVoter
@@ -71,7 +72,10 @@ def compute_brier_and_ece(probs, y_true, n_bins=10):
 
     for b in range (n_bins):
         low, high = bin_boundaries[b], bin_boundaries[b+1]
-        in_bin=[i for i in range (n_samples) if low < confidence[i] < high]
+        in_bin = []
+        for i in range(n_samples):
+            if (b == 0 and low <= confidence[i] <= high) or (b > 0 and low < confidence[i] <= high):
+                in_bin.append(i)
         if len(in_bin) >0:
             avg_acc=sum(1.0 for idx in in_bin if predictions[idx] == y_true[idx])/len(in_bin)
             avg_confidence = sum(confidence[idx] for idx in in_bin)/len(in_bin)
@@ -79,7 +83,7 @@ def compute_brier_and_ece(probs, y_true, n_bins=10):
 
     return float(brier_score), float(ece_score)
 
-def benchmark_model(model_name, model, L_train, L_eval, y_eval):
+def benchmark_model(model_name, model, L_train, y_train,  L_eval, y_eval):
     tracemalloc.start()
     start_time=time.perf_counter()
 
@@ -100,6 +104,17 @@ def benchmark_model(model_name, model, L_train, L_eval, y_eval):
     y_pred_active = np.argmax(probs_active, axis=1)
 
     macro_f1 = f1_score(y_eval_active, y_pred_active, average="macro", zero_division=0)
+
+    n_classes = probs.shape[1]
+    if n_classes == 2:
+        rare_classes = np.array([1])
+    else:
+        train_classes, train_counts = np.unique(y_train, return_counts=True)
+        rare_classes = train_classes[(train_counts.max() / train_counts >= 5.0) & (train_counts < 100)]
+
+    per_class_f1 = f1_score(y_eval_active, y_pred_active, labels=np.arange(n_classes), average=None, zero_division=0)
+    rare_f1 = round(float(np.mean(per_class_f1[rare_classes])), 4) if len(rare_classes) > 0 else None
+
     brier, ece = compute_brier_and_ece(probs_active, y_eval_active)
 
     return {
@@ -109,13 +124,17 @@ def benchmark_model(model_name, model, L_train, L_eval, y_eval):
         "ECE": round(float(ece), 4),
         "Brier": round(float(brier), 4),
         "Time (s)": round(float(elapsed_time), 4),
+        "Rare-F1": rare_f1,
         "Peak RAM (MB)": round(peak_RAM_bytes / (1024.0 * 1024.0), 2),
     }
 
 def run_all_baselines():
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_experiment("Exp1_WRENCH_Baselines")
+
     for ds_name in BENCHMARK_DATASETS:
-        ds_dir = os.path.join("adaptive-label-optimizer/data/classification", ds_name)
-        L_train, _ = load_wrench_split(ds_dir, "train")
+        ds_dir = os.path.join("data/classification", ds_name)
+        L_train, y_train = load_wrench_split(ds_dir, "train")
         L_test, y_test = load_wrench_split(ds_dir, "test")
 
         with open(os.path.join(ds_dir, "label.json"), "r", encoding="utf-8") as f:
@@ -126,7 +145,11 @@ def run_all_baselines():
             ("MajorityVote", MajorityLabelVoter(cardinality=n_classes)),
             ("Snorkel LabelModel (No MO)", LabelModel(cardinality=n_classes, verbose=False)),
         ]:
-            print(benchmark_model(name, clf, L_train, L_test, y_test))
+            with mlflow.start_run(run_name=f"{ds_name}_{name}"):
+                res = benchmark_model(name, clf, L_train, y_train, L_test, y_test)
+                mlflow.log_params({"dataset": ds_name, "method": name, "n_classes": n_classes, "n_lfs": L_test.shape[1]})
+                mlflow.log_metrics({k.lower().replace(" ", "_").replace("(", "").replace(")", ""): v for k, v in res.items() if k != "Method" and v is not None})
+                print(res)
 
 if __name__ == "__main__":
     run_all_baselines()

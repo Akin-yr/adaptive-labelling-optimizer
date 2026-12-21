@@ -1,4 +1,4 @@
-site_name: Adaptive Modeling Optimizer R&D
+site_name: Adaptive Causal-WS R&D
 theme:
   name: material
   palette:
@@ -11,9 +11,9 @@ theme:
     - content.code.copy
 nav:
   - Tổng quan: index.md
-  - "Giai đoạn 1: Mô phỏng": phase1-simulation.md
-  - "Giai đoạn 2: Giới hạn Snorkel": phase2-limitations.md
-  - "Giai đoạn 3: Độ lại MO": phase3-optimizer.md
+  - "Giai đoạn 1: Mô phỏng & Pilot": phase1-simulation.md
+  - "Giai đoạn 2: Điểm gãy của Snorkel": phase2-limitations.md
+  - "Giai đoạn 3: Thiết kế Adaptive Causal-WS & Kiến trúc Modules": phase3-optimizer.md
   - "API & Production": api-deployment.md
 markdown_extensions:
   - admonition
