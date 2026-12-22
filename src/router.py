@@ -180,8 +180,6 @@ def apply_all_abstain_fallback(
     if np.any(is_all_abstain):
         out[is_all_abstain] = prior
     return out, is_all_abstain
-
-
 def route_and_aggregate(
     L: np.ndarray,
     profile: dict,
@@ -191,6 +189,7 @@ def route_and_aggregate(
     min_support: int = 5,
     alpha: float = 1.0,
     eps: float = 1e-6,
+    kept_lf_indices: np.ndarray | None = None,
 ) -> dict:
     """End-to-end routing and aggregation pipeline on a profiled label matrix."""
     K = int(profile["K"])
@@ -200,15 +199,19 @@ def route_and_aggregate(
     if scores is None:
         scores = profile["coverage_per_lf"]
 
-    # Prune correlated LFs using NMI order and global condition number
-    kept_lf_indices = prune_correlated_lfs(
-        L=L,
-        K=K,
-        nmi_matrix=profile["nmi_matrix"],
-        scores=scores,
-        min_active_lfs=min_active_lfs,
-        eps=eps,
-    )
+    # Reuse provided kept_lf_indices (from train) or prune correlated LFs on L
+    if kept_lf_indices is None:
+        kept_lf_indices = prune_correlated_lfs(
+            L=L,
+            K=K,
+            nmi_matrix=profile["nmi_matrix"],
+            scores=scores,
+            min_active_lfs=min_active_lfs,
+            eps=eps,
+        )
+    else:
+        kept_lf_indices = np.asarray(kept_lf_indices, dtype=int)
+
     L_pruned = L[:, kept_lf_indices]
 
     # Route classes into head (LabelModel) and tail (weighted voting)

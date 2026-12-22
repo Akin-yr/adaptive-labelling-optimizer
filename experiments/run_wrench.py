@@ -131,7 +131,7 @@ def run_dataset(dataset_name: str, data_dir: str, seed: int = 42, tau_cond: floa
 
     L_train, L_valid, y_valid, L_test, y_test, K = load_wrench_split(dataset_name, data_dir)
     rare_classes = get_rare_classes(y_valid, K)
-    print(f"\n=== {dataset_name.upper()} (K={K}, M={L_train.shape[1]}, rare={rare_classes}) ===")
+    print(f"{dataset_name.upper()} (K={K}, M={L_train.shape[1]}, rare={rare_classes})")
 
     # 1. Majority Vote
     t0 = time.perf_counter()
@@ -149,12 +149,15 @@ def run_dataset(dataset_name: str, data_dir: str, seed: int = 42, tau_cond: floa
     lm_metrics = evaluate_predictions(lm_probs_test, y_test, rare_classes, lm_time)
     print(format_row(dataset_name, "LabelModel", lm_metrics))
 
-    # Reuse fitted LabelModel for valid & test (avoids double fitting)
-    def label_model_fn_valid(L_pruned_unused: np.ndarray) -> np.ndarray:
-        return lm.predict_proba(L=L_valid)
+    # Fit LabelModel lm_pruned on pruned_lfs
+    lm_pruned = LabelModel(cardinality=cardinality, verbose=False)
+    lm_pruned.fit(L_train=L_train[:, kept_idx], n_epochs=500, seed=seed)
 
-    def label_model_fn_test(L_pruned_unused: np.ndarray) -> np.ndarray:
-        return lm.predict_proba(L=L_test)
+    def label_model_fn_valid(L_pruned_valid: np.ndarray) -> np.ndarray:
+        return lm_pruned.predict_proba(L=L_pruned_valid)
+
+    def label_model_fn_test(L_pruned_test: np.ndarray) -> np.ndarray:
+        return lm_pruned.predict_proba(L=L_pruned_test)
 
     # 3. Adaptive MO (per-branch temperature scaling: T_head, T_tail)
     t0 = time.perf_counter()

@@ -39,12 +39,13 @@ def run_adaptive_mo(
     alpha: float = 1.0,
     eps: float = 1e-6,
     temperature: float | None = None,
+    kept_lf_indices: np.ndarray | None = None,
 ) -> dict:
     """Run full Stage 3 pipeline: MatrixProfiler -> HybridRouter -> Calibrator."""
     # Profile
     profile = profile_matrix(L, K)
 
-    #Route & aggregate
+    # Route & aggregate
     routed = route_and_aggregate(
         L=L,
         profile=profile,
@@ -54,9 +55,10 @@ def run_adaptive_mo(
         min_support=min_support,
         alpha=alpha,
         eps=eps,
+        kept_lf_indices=kept_lf_indices,
     )
 
-    #Calibrate (prioritize temperature put in, if not -> fit on the val set)
+    # Calibrate (prioritize temperature put in, if not -> fit on the val set)
     if temperature is not None:
         T = float(temperature)
     elif val_probs is not None and val_y is not None:
