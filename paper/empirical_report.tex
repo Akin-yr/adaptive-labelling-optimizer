@@ -1,46 +1,161 @@
-\documentclass{article}
-\usepackage[margin=2.2cm]{geometry}\usepackage{booktabs,graphicx}
-\title{Auditing an Adaptive Aggregator for Weak Supervision: Negative Results}
-\author{DRAFT --- author list and affiliation to be completed}\date{December 2026}
-\begin{document}\maketitle
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,url}
+\usepackage[colorlinks=false]{hyperref}
+\emergencystretch=2em
+\title{When Does Adaptive Aggregation Help Weak Supervision?\\An Audit with Negative Results}
+\author{Ra Lan Do Tu Trinh\\
+\small Faculty of Mathematics and Computer Science, University of Science,\\
+\small Vietnam National University, Ho Chi Minh City, Vietnam\\
+\small \href{mailto:ralandotutrinh@gmail.com}{\texttt{ralandotutrinh@gmail.com}}}
+% To add an ORCID, append inside \author: \\ \small ORCID: 0000-0000-0000-0000
+\date{December 2026}
+\begin{document}
+\maketitle
 \begin{abstract}
-We audit a proposed adaptive aggregation pipeline on six WRENCH label matrices. A headline SemEval deficit of the Snorkel LabelModel largely disappears with 500 epochs. The adaptive router, after wiring fixes, has lower mean Macro-F1 than the 500-epoch LabelModel on all six datasets; with its pruning step switched off it ties on three, is higher on TREC and lower on SMS and ChemProt, so much of the loss comes from pruning. For auto-accepting labels at 5\% per-class risk with a 95\% bound, the validation splits are mostly too small to certify anything.
+We audit an adaptive aggregation pipeline proposed for weak supervision on six WRENCH label matrices. A reported SemEval deficit of the Snorkel LabelModel largely disappears with longer training. After implementation fixes, the adaptive router has lower Macro-F1 than a plain 500-epoch LabelModel on all six datasets; without its pruning step the picture is mixed. We then ask which auto-accept rule covers the most data while certifying at most 5\% error for each predicted class. No rule wins everywhere. On AG News, requiring agreement between labeling functions and an independent sentence encoder, with per-class confidence thresholds, certifies 21.8\% of test rows against 6.1\% for the best confidence-only rule. On four datasets no rule certifies anything.
 \end{abstract}
+
 \section{Motivation}
-Raw aggregator confidence is often miscalibrated, so a threshold on it has no guaranteed meaning. A second, independent source (a language model) is not automatically better: it brings its own errors, and any gain must be shown at a fixed risk level.
-\section{Hypotheses that failed}
-\textbf{SemEval deficit:} LabelModel Macro-F1 is $0.661\pm0.043$ at 100 epochs and $0.708\pm0.002$ at 500; Majority Vote (MV) is 0.714. More epochs do not help everywhere: on TREC they lower it from 0.461 to 0.357.
-\textbf{Conditioning as validation:} for positive semidefinite $O$, a principal submatrix has $\lambda_{\max}$ no larger and $\lambda_{\min}$ no smaller (Cauchy interlacing), so $\kappa$ cannot increase when an LF is deleted; a $\kappa$-based accept test is vacuous.
-\textbf{NMI pruning:} two LFs that are each constant on co-voted rows get NMI $=1$ even when they vote different classes.
-\textbf{Temperature scaling:} per-group scaling and mass-preserving per-branch scaling can both change the predicted class.
-\textbf{Implementation:} the committed runner did not execute; routing was refitted separately on validation and test.
-The span-masking CausalScore was never implemented, so this study says nothing about whether it works.
-\section{Run A}
-Seeds 0,1,2,3,42; all test rows (all-abstain rows predict class 0); 15-bin ECE. AMO is the corrected adaptive router with the original pruning and merge rules.
-\begin{center}\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccc}\toprule
- & \multicolumn{4}{c}{Macro-F1} & \multicolumn{4}{c}{ECE}\\
-Dataset & MV & LM100 & LM500 & AMO & MV & MV+TS & LM500 & LM500+TS\\\midrule
-semeval & 0.714 & 0.661 & 0.708 & 0.622 & 0.224 & 0.065 & 0.420 & 0.169 \\
-trec & 0.474 & 0.461 & 0.357 & 0.211 & 0.319 & 0.102 & 0.186 & 0.241 \\
-agnews & 0.634 & 0.645 & 0.639 & 0.594 & 0.099 & 0.019 & 0.066 & 0.071 \\
-youtube & 0.758 & 0.831 & 0.836 & 0.696 & 0.120 & 0.034 & 0.100 & 0.102 \\
-sms & 0.493 & 0.504 & 0.520 & 0.489 & 0.292 & 0.269 & 0.297 & 0.301 \\
-chemprot & 0.436 & 0.423 & 0.455 & 0.395 & 0.194 & 0.021 & 0.175 & 0.173 \\
-\bottomrule\end{tabular}}\end{center}
-Paired test-set bootstrap (seed 42, 95\%) for LM500 minus MV: SemEval [$-0.012,-0.003$], TREC [$-0.148,-0.092$], AG News [0.002, 0.009], YouTube [0.015, 0.142]; SMS and ChemProt include zero. Temperature scaling fitted on the full validation split helps MV calibration consistently, but not LM500 on every dataset.
-Ablation without pruning, Macro-F1: SemEval 0.708, TREC 0.421, AG News 0.639, YouTube 0.836, SMS 0.492, ChemProt 0.420.
-\section{Run B: triage}
-Sources: the WRENCH LFs (MV or LM500) and all-MiniLM-L6-v2 zero-shot similarity to label descriptions. This is an embedding model, not a generative SLM. A predicted class is auto-accepted only if the one-sided Clopper--Pearson 95\% upper bound on its validation error is at most 5\% (fixed-sequence threshold search). This needs at least 59 accepted validation rows per class even with zero errors. Guarantees are per class, not simultaneous; global-threshold variants reuse validation data and are only approximate. The ``empirical'' column drops the bound and requires only observed error $\le 5\%$. Rows show the criterion with the largest validation coverage.
-\begin{center}\resizebox{\linewidth}{!}{\begin{tabular}{llclcc}\toprule
-Dataset & certified criterion & test cov. & empirical criterion & test cov. & classes $>5\%$\\\midrule
-semeval & none certifiable & 0.000 & conf\_raw\_LM/perclass & 0.453 & 2 \\
-trec & none certifiable & 0.000 & conf\_raw\_MV/perclass & 0.284 & 0 \\
-youtube & none certifiable & 0.000 & agree\_only\_MV & 0.600 & 1 \\
-sms & conf\_raw\_ZS/perclass & 0.156 & conf\_raw\_ZS/perclass & 0.716 & 1 \\
-chemprot & none certifiable & 0.000 & agree\_conf\_MV/perclass & 0.031 & 2 \\
-agnews & \multicolumn{5}{l}{not completed (time limit)} \\
-\bottomrule\end{tabular}}\end{center}
-No criterion wins across datasets. The only certified acceptance among these best rows is on SMS (one class). The perturbation diagnostics only remove rows and showed no basis for being kept; ReverseCheck was not run.
-\section{Limitations and takeaways}
-The environment had one CPU, no GPU, no LLM API and no Hugging Face access; encoder weights came from a third-party npm repackaging. Label descriptions were written by an AI assistant (Claude) that may have prior knowledge of these benchmarks, and earlier project work had already looked at test splits, so test results are not pristine. Validation splits were used both to fit temperature and thresholds. AG News Run B is missing. Takeaways: report seeds and epoch sensitivity; compare against LabelModel+TS before adding machinery; budget at least several hundred labelled rows per class-rich task before promising a 5\% per-class guarantee.
+Programmatic weak supervision combines noisy labeling functions (LFs) into training labels~\cite{ratner2016,ratner2019,zhang2021}. A practitioner without gold labels for new data needs to know which of these labels can be used unreviewed. Raw confidence is a weak answer: it can be badly miscalibrated, and a threshold on it carries no guarantee. Adding a language model as a second source is not automatically better, since it has its own errors and may share failure modes with the rules. We therefore compare triage rules at a fixed, per-class risk level~\cite{geifman2017,angelopoulos2021}.
+
+\section{Related Work}
+Data programming and Snorkel estimate LF accuracies from agreements and disagreements without gold labels~\cite{ratner2016,ratner2017}, extending the classical estimation of annotator error rates~\cite{dawid1979}. Later work recovers these parameters by matrix completion~\cite{ratner2019} or in closed form from triplets~\cite{fu2020}, and WRENCH provides a common benchmark~\cite{zhang2021}. Language-model prompts have also been aggregated as LFs~\cite{arora2023}. Selective prediction studies the trade-off between coverage and error when a model may abstain~\cite{elyaniv2010,geifman2017}, and risk-control methods choose thresholds with finite-sample guarantees~\cite{angelopoulos2021}. We bring the two lines together: we ask which signals available in weak supervision allow labels to be auto-accepted at a certified per-class risk. The study is an empirical audit and does not propose a new estimator.
+
+\section{Setting}
+We use the released WRENCH matrices~\cite{zhang2021} for SemEval (9 classes, 164 LFs), TREC (6, 68), AG News (4, 9), YouTube (2, 10), SMS (2, 73) and ChemProt (10, 26). Majority Vote (MV) and the Snorkel LabelModel (LM)~\cite{ratner2019} are fitted without gold labels. LM100 and LM500 denote 100 and 500 epochs with learning rate 0.01, over seeds 0, 1, 2, 3 and 42. Metrics in this paper use all test rows; an all-abstain row receives a uniform vector and is therefore predicted as class 0. Rare classes are those with a training imbalance ratio of at least 5 and fewer than 100 training rows (the minority class for binary tasks). ECE uses 15 bins. Temperature scaling (TS)~\cite{guo2017} is fitted on the validation split. Code, per-run results and seeds are available at \url{https://github.com/Akin-yr/adaptive-labelling-optimizer}. The sentence-encoder weights used in Run B are not in the repository; they come from the npm package \texttt{@lat.md/embed-minilm-fp16} (version 0.1.1).
+
+\section{Original Hypotheses and What Failed}
+\paragraph{The SemEval deficit.} Our earlier project proposal reported LM Macro-F1 of 0.626 against 0.714 for MV. That figure is the seed-42, 100-epoch result; across seeds LM100 gives $0.661\pm0.043$ and LM500 gives $0.708\pm0.002$. Longer training is not uniformly better: on TREC it lowers Macro-F1 from 0.461 to 0.357.
+
+\paragraph{Condition number as evidence for pruning.} Let $O\succeq 0$ be the LF overlap matrix and $O'$ a principal submatrix obtained by deleting one LF. Cauchy interlacing gives $\lambda_{\max}(O')\le\lambda_{\max}(O)$ and $\lambda_{\min}(O')\ge\lambda_{\min}(O)$, hence $\kappa(O')\le\kappa(O)$. A lower $\kappa$ after pruning is automatic and cannot show that the right LF was removed.
+
+\paragraph{NMI as redundancy.} Every LF in TREC and SemEval votes for a single class. When two such LFs are constant on their co-voted rows, the implementation assigns them NMI $=1$ even if they vote for \emph{different} classes. This affects 127 of 216 pairs with NMI $=1$ on TREC.
+
+\paragraph{Temperature scaling and the predicted class.} Dividing $\log p_c$ by a group-specific temperature does not preserve order. Scaling head and tail branches separately while preserving branch mass can still change the argmax: $(0.33,0.31\mid 0.36)$ with head temperature 0.1 becomes $(0.417,0.223\mid 0.36)$.
+
+\paragraph{Implementation.} The committed runner stopped with a \texttt{NameError}, and routing was refitted separately on validation and test. Both are fixed: routing is now fitted on the training matrix only.
+
+\paragraph{Not tested.} The span-masking CausalScore and the multi-SLM generator were never implemented. This study says nothing about whether they work.
+
+\section{Run A: Aggregation Baselines}
+\begin{table}[ht]\centering\caption{Macro-F1, mean $\pm$ standard deviation over five seeds. AMO: adaptive router with the original pruning and merge rules; noprune: pruning disabled; masspres: mass-preserving head/tail merge.}\small\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+Dataset & MV & LM100 & LM500 & AMO & AMO\_noprune & AMO\_masspres\\\midrule
+SemEval & $0.714\pm0.000$ & $0.661\pm0.043$ & $0.708\pm0.002$ & $0.622\pm0.000$ & $0.708\pm0.002$ & $0.622\pm0.000$ \\
+TREC & $0.474\pm0.000$ & $0.461\pm0.009$ & $0.357\pm0.005$ & $0.211\pm0.000$ & $0.421\pm0.000$ & $0.215\pm0.000$ \\
+AG News & $0.634\pm0.000$ & $0.645\pm0.000$ & $0.639\pm0.000$ & $0.594\pm0.000$ & $0.639\pm0.000$ & $0.594\pm0.000$ \\
+YouTube & $0.758\pm0.000$ & $0.831\pm0.000$ & $0.836\pm0.000$ & $0.696\pm0.016$ & $0.836\pm0.000$ & $0.696\pm0.016$ \\
+SMS & $0.493\pm0.000$ & $0.504\pm0.000$ & $0.520\pm0.000$ & $0.489\pm0.000$ & $0.492\pm0.000$ & $0.489\pm0.000$ \\
+ChemProt & $0.436\pm0.000$ & $0.423\pm0.001$ & $0.455\pm0.001$ & $0.395\pm0.001$ & $0.420\pm0.000$ & $0.415\pm0.001$ \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[ht]\centering\caption{Rare-F1 (N/A: no rare class).}\small\setlength{\tabcolsep}{4pt}{\begin{tabular}{lcccc}\toprule
+Dataset & MV & LM100 & LM500 & AMO\\\midrule
+SemEval & $0.530\pm0.000$ & $0.530\pm0.000$ & $0.530\pm0.000$ & $0.530\pm0.000$ \\
+TREC & $0.000\pm0.000$ & $0.000\pm0.000$ & $0.000\pm0.000$ & $0.000\pm0.000$ \\
+AG News & N/A & N/A & N/A & N/A \\
+YouTube & $0.824\pm0.000$ & $0.860\pm0.000$ & $0.842\pm0.000$ & $0.784\pm0.007$ \\
+SMS & $0.071\pm0.000$ & $0.093\pm0.000$ & $0.145\pm0.000$ & $0.054\pm0.000$ \\
+ChemProt & $0.375\pm0.000$ & $0.373\pm0.000$ & $0.402\pm0.000$ & $0.309\pm0.000$ \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[ht]\centering\caption{Expected calibration error.}\small\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+Dataset & MV & MV+TS & LM500 & LM500+TS & AMO & AMO+TS\\\midrule
+SemEval & $0.224\pm0.000$ & $0.065\pm0.000$ & $0.420\pm0.022$ & $0.169\pm0.008$ & $0.410\pm0.017$ & $0.011\pm0.002$ \\
+TREC & $0.319\pm0.000$ & $0.102\pm0.000$ & $0.186\pm0.010$ & $0.241\pm0.008$ & $0.307\pm0.000$ & $0.166\pm0.001$ \\
+AG News & $0.099\pm0.000$ & $0.019\pm0.000$ & $0.066\pm0.004$ & $0.071\pm0.004$ & $0.102\pm0.004$ & $0.107\pm0.007$ \\
+YouTube & $0.120\pm0.000$ & $0.034\pm0.000$ & $0.100\pm0.000$ & $0.102\pm0.000$ & $0.055\pm0.013$ & $0.043\pm0.007$ \\
+SMS & $0.292\pm0.000$ & $0.269\pm0.000$ & $0.297\pm0.003$ & $0.301\pm0.001$ & $0.066\pm0.000$ & $0.252\pm0.000$ \\
+ChemProt & $0.194\pm0.000$ & $0.021\pm0.000$ & $0.175\pm0.012$ & $0.173\pm0.005$ & $0.206\pm0.032$ & $0.187\pm0.002$ \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[ht]\centering\caption{Brier score.}\small\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+Dataset & MV & MV+TS & LM500 & LM500+TS & AMO & AMO+TS\\\midrule
+SemEval & $0.399\pm0.000$ & $0.364\pm0.000$ & $0.530\pm0.026$ & $0.349\pm0.010$ & $0.650\pm0.018$ & $0.448\pm0.000$ \\
+TREC & $0.684\pm0.000$ & $0.585\pm0.000$ & $0.729\pm0.001$ & $0.724\pm0.003$ & $0.868\pm0.001$ & $0.837\pm0.000$ \\
+AG News & $0.454\pm0.000$ & $0.441\pm0.000$ & $0.450\pm0.002$ & $0.457\pm0.002$ & $0.494\pm0.004$ & $0.499\pm0.004$ \\
+YouTube & $0.271\pm0.000$ & $0.278\pm0.000$ & $0.225\pm0.000$ & $0.228\pm0.000$ & $0.359\pm0.000$ & $0.353\pm0.001$ \\
+SMS & $0.448\pm0.000$ & $0.434\pm0.000$ & $0.466\pm0.001$ & $0.486\pm0.001$ & $0.256\pm0.000$ & $0.391\pm0.000$ \\
+ChemProt & $0.703\pm0.000$ & $0.644\pm0.000$ & $0.742\pm0.006$ & $0.742\pm0.002$ & $0.761\pm0.003$ & $0.781\pm0.002$ \\
+\bottomrule\end{tabular}}\end{table}
+
+Seed variation does not include test-sample uncertainty. Paired bootstrap 95\% intervals for the LM500 minus MV Macro-F1 difference (seed 42) are: SemEval $[-0.012,-0.003]$, TREC $[-0.148,-0.092]$, AG News $[0.002,0.009]$, YouTube $[0.015,0.142]$, SMS $[-0.012,0.072]$, ChemProt $[-0.012,0.046]$.
+
+AMO is below LM500 on all six datasets. Without pruning it matches LM500 to three decimals on SemEval, AG News and YouTube, is higher on TREC and lower on SMS and ChemProt. TS lowers MV calibration error on all six datasets, but does not consistently help LM500.
+
+\section{Run B: Triage}
+\subsection{Protocol}
+The rule source is the WRENCH LFs (MV or LM500). The second source is all-MiniLM-L6-v2~\cite{reimers2019,wang2020} used zero-shot: cosine similarity between a text and a short description of each class. It is a sentence encoder, not a generative SLM, and is never trained on LF outputs. AG News is subsampled to 2000 validation and 2000 test rows with a fixed, label-independent seed.
+
+A predicted class is auto-accepted only if the one-sided Clopper--Pearson 95\% upper bound~\cite{clopper1934} on its validation error is at most 5\%, using a fixed-sequence threshold search. Even with zero errors this needs 59 accepted validation rows in the class. Per-class rules give a per-class, not simultaneous, statement. Global-threshold rules reuse validation data to choose the threshold and then certify, so their bound is only approximate. ``Empirical'' rules require only observed validation error of at most 5\% and carry no guarantee.
+
+\begin{table}[ht]\centering\caption{Test accuracy of each source.}\small\setlength{\tabcolsep}{4pt}{\begin{tabular}{lccc}\toprule
+Dataset & MV & LM500 & Zero-shot\\\midrule
+SemEval & 0.825 & 0.813 & 0.417 \\
+TREC & 0.576 & 0.476 & 0.614 \\
+AG News & 0.649 & 0.650 & 0.774 \\
+YouTube & 0.776 & 0.836 & 0.736 \\
+SMS & 0.844 & 0.812 & 0.748 \\
+ChemProt & 0.476 & 0.473 & 0.250 \\
+\bottomrule\end{tabular}}\end{table}
+
+\subsection{Results}
+In each family we report the variant with the largest validation coverage.
+\begin{table}[ht]\centering\caption{Certified rules: test coverage in \% (number of classes accepted). -- : nothing certified. A superscript $k!$ marks $k$ classes above 5\% observed test error.}\small\setlength{\tabcolsep}{4pt}{\begin{tabular}{lccccc}\toprule
+Dataset & Confidence & Agreement & Agr.+conf (global) & Agr.+conf (per class) & + diagnostic\\\midrule
+SemEval & -- & -- & -- & -- & -- \\
+TREC & -- & -- & -- & -- & -- \\
+AG News & 6.1 (1) & -- & -- & 21.8 (2) & 21.6 (2) \\
+YouTube & -- & -- & -- & -- & -- \\
+SMS & 15.6 (1) & -- & -- & -- & -- \\
+ChemProt & -- & -- & -- & -- & -- \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[ht]\centering\caption{Empirical rules (no guarantee), same notation.}\small\setlength{\tabcolsep}{4pt}{\begin{tabular}{lccccc}\toprule
+Dataset & Confidence & Agreement & Agr.+conf (global) & Agr.+conf (per class) & + diagnostic\\\midrule
+SemEval & 45.3 (6)$^{2!}$ & 24.3 (6)$^{1!}$ & 24.2 (6)$^{1!}$ & 27.5 (7)$^{1!}$ & 24.0 (7)$^{1!}$ \\
+TREC & 28.4 (3) & -- & 14.4 (3) & 24.6 (4) & 23.2 (4) \\
+AG News & 25.4 (4)$^{2!}$ & -- & 28.1 (2) & 42.5 (4)$^{2!}$ & 42.0 (4)$^{2!}$ \\
+YouTube & 42.4 (2)$^{2!}$ & 60.0 (2)$^{1!}$ & 60.0 (2)$^{1!}$ & 58.4 (2)$^{1!}$ & 55.6 (2)$^{1!}$ \\
+SMS & 71.6 (2)$^{1!}$ & -- & 16.0 (1) & 21.8 (2) & 20.8 (2) \\
+ChemProt & 1.4 (5)$^{3!}$ & -- & 1.1 (1)$^{1!}$ & 3.1 (8)$^{2!}$ & 2.9 (7)$^{3!}$ \\
+\bottomrule\end{tabular}}\end{table}
+
+\paragraph{AG News.} Per-class agreement with calibrated confidence (MV) certifies two of four classes and covers 21.8\% of test rows at 2.8\% overall error. The highest 95\% upper bound among those classes, computed on test, is 6.1\%, slightly above 5\% although the observed errors are below it. Agreement alone certifies nothing.
+
+\paragraph{Elsewhere.} SMS certifies one class through zero-shot confidence alone. SemEval, TREC, YouTube and ChemProt certify nothing. Small validation splits are part of the reason, but not all of it: ChemProt has 1607 validation rows and still certifies no class.
+
+\paragraph{Test check.} Of 12 certified (dataset, rule) combinations with at least one accepted class, 0 had a class above 5\% observed test error. These combinations share data and are not independent trials.
+
+\paragraph{Diagnostics.} SurfaceEdit (lower-casing and punctuation removal) and DefinitionSwap (a second class description) veto rows whose zero-shot prediction changes. On AG News, neither increases certified coverage, although DefinitionSwap lowers observed error. We do not keep them. ReverseCheck needs a model that handles negation and was not run.
+
+\section{Limitations}
+\begin{itemize}
+\item One sentence encoder was tested, from a third-party package repackaging; no generative SLM or LLM.
+\item The class descriptions were written by an AI assistant (Claude) that may know these benchmarks, and earlier project work had inspected test splits.
+\item The same validation split fits the temperature and the thresholds.
+\item The best variant is picked by validation coverage among many rules, without correction for that selection.
+\item Four datasets certify nothing: SemEval (178 validation rows), TREC (500), YouTube (120) and ChemProt (1607). With 59 accepted rows needed per class, SemEval could certify at most 3 of its 9 classes even with no errors. ChemProt is not small, but its rule sources are below 50\% test accuracy, so sample size is not the only cause.
+\item The CausalScore gate and the multi-SLM generator were not implemented or evaluated. Our results are not evidence against either.
+\item AG News Run B was run in a separate environment (GitHub Codespace, Python 3.14.2) from the other runs (Python 3.12.3).
+\end{itemize}
+
+\section{Practical Takeaways}
+Report seed and epoch sensitivity before attributing a gap to an aggregator. Compare against LM with TS before adding routing machinery. Check that a diagnostic can fail before using it as evidence. Plan the labelled validation set around the number of accepted rows each class needs, which is at least 59 for this guarantee and more when errors occur. To reproduce the results, use the repository above with seeds 0, 1, 2, 3 and 42 for Run A and seed 42 for the LabelModel in Run B.
+
+\section*{Use of AI Tools}
+An AI assistant (Anthropic's Claude) audited and modified the code, wrote the class descriptions, ran experiments and drafted this manuscript. The author is responsible for checking and for the final content.
+
+\begin{thebibliography}{99}\small
+\bibitem{ratner2016} A.~Ratner, C.~De Sa, S.~Wu, D.~Selsam, C.~R\'e. Data programming: creating large training sets, quickly. \emph{NeurIPS}, 2016.
+\bibitem{ratner2017} A.~Ratner, S.~Bach, H.~Ehrenberg, J.~Fries, S.~Wu, C.~R\'e. Snorkel: rapid training data creation with weak supervision. \emph{PVLDB}, 11(3), 2017.
+\bibitem{dawid1979} A.~P.~Dawid, A.~M.~Skene. Maximum likelihood estimation of observer error-rates using the EM algorithm. \emph{Applied Statistics}, 28(1), 1979.
+\bibitem{fu2020} D.~Fu, M.~Chen, F.~Sala, S.~Hooper, K.~Fatahalian, C.~R\'e. Fast and three-rious: speeding up weak supervision with triplet methods. \emph{ICML}, 2020.
+\bibitem{arora2023} S.~Arora et al. Ask me anything: a simple strategy for prompting language models. \emph{ICLR}, 2023.
+\bibitem{elyaniv2010} R.~El-Yaniv, Y.~Wiener. On the foundations of noise-free selective classification. \emph{Journal of Machine Learning Research}, 11, 2010.
+\bibitem{ratner2019} A.~Ratner, B.~Hancock, J.~Dunnmon, F.~Sala, S.~Pandey, C.~R\'e. Training complex models with multi-task weak supervision. \emph{AAAI}, 2019.
+\bibitem{zhang2021} J.~Zhang et al. WRENCH: a comprehensive benchmark for weak supervision. \emph{NeurIPS Datasets and Benchmarks}, 2021.
+\bibitem{guo2017} C.~Guo, G.~Pleiss, Y.~Sun, K.~Weinberger. On calibration of modern neural networks. \emph{ICML}, 2017.
+\bibitem{geifman2017} Y.~Geifman, R.~El-Yaniv. Selective classification for deep neural networks. \emph{NeurIPS}, 2017.
+\bibitem{angelopoulos2021} A.~Angelopoulos, S.~Bates, E.~Cand\`es, M.~Jordan, L.~Lei. Learn then test: calibrating predictive algorithms to achieve risk control. arXiv:2110.01052, 2021.
+\bibitem{reimers2019} N.~Reimers, I.~Gurevych. Sentence-BERT: sentence embeddings using Siamese BERT-networks. \emph{EMNLP}, 2019.
+\bibitem{wang2020} W.~Wang et al. MiniLM: deep self-attention distillation for task-agnostic compression of pre-trained transformers. \emph{NeurIPS}, 2020.
+\bibitem{clopper1934} C.~Clopper, E.~Pearson. The use of confidence or fiducial limits illustrated in the case of the binomial. \emph{Biometrika}, 26(4), 1934.
+\end{thebibliography}
 \end{document}
