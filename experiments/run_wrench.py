@@ -37,6 +37,8 @@ from src.calibrator import (
     fit_per_branch_temperatures,
 )
 from src.optimizer import run_adaptive_mo
+from src.profiler import profile_matrix
+from src.router import fit_router
 
 def load_wrench_split(dataset_name: str, data_dir: str):
     """Load train, valid, test weak label matrices directly from WRENCH JSON files."""
@@ -149,8 +151,10 @@ def run_dataset(dataset_name: str, data_dir: str, seed: int = 42, tau_cond: floa
     lm_metrics = evaluate_predictions(lm_probs_test, y_test, rare_classes, lm_time)
     print(format_row(dataset_name, "LabelModel", lm_metrics))
 
-    # Fit LabelModel lm_pruned on pruned_lfs
-    lm_pruned = LabelModel(cardinality=cardinality, verbose=False)
+    # Fit the router on TRAIN, then the head LabelModel on the same pruned columns
+    state = fit_router(L_train, K, profile_matrix(L_train, K), tau_cond=tau_cond)
+    kept_idx = state["kept_lf_indices"]
+    lm_pruned = LabelModel(cardinality=K, verbose=False)
     lm_pruned.fit(L_train=L_train[:, kept_idx], n_epochs=500, seed=seed)
 
     def label_model_fn_valid(L_pruned_valid: np.ndarray) -> np.ndarray:
@@ -166,6 +170,7 @@ def run_dataset(dataset_name: str, data_dir: str, seed: int = 42, tau_cond: floa
         K=K,
         label_model_fn=label_model_fn_valid,
         tau_cond=tau_cond,
+        state=state,
     )
     t_head, t_tail = fit_per_branch_temperatures(
         val_out["probs"],
@@ -179,6 +184,7 @@ def run_dataset(dataset_name: str, data_dir: str, seed: int = 42, tau_cond: floa
         K=K,
         label_model_fn=label_model_fn_test,
         tau_cond=tau_cond,
+        state=state,
     )
     cal_probs = apply_per_branch_temperature_scaling(
         test_out["probs"],

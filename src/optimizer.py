@@ -40,6 +40,8 @@ def run_adaptive_mo(
     eps: float = 1e-6,
     temperature: float | None = None,
     kept_lf_indices: np.ndarray | None = None,
+    state: dict | None = None,
+    merge: str = "legacy",
 ) -> dict:
     """Run full Stage 3 pipeline: MatrixProfiler -> HybridRouter -> Calibrator."""
     # Profile
@@ -56,6 +58,8 @@ def run_adaptive_mo(
         alpha=alpha,
         eps=eps,
         kept_lf_indices=kept_lf_indices,
+        state=state,
+        merge=merge,
     )
 
     # Calibrate (prioritize temperature put in, if not -> fit on the val set)

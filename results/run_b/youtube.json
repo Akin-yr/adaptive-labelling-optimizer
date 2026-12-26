@@ -1,0 +1,1039 @@
+{
+ "K": 2,
+ "n_valid": 120,
+ "n_test": 250,
+ "min_n_certificate": 59,
+ "max_certifiable_classes_on_valid": 2,
+ "sources": {
+  "MV": {
+   "test_macro_f1": 0.7581035316884374,
+   "test_accuracy": 0.776,
+   "T": 9.999993733453675
+  },
+  "LM": {
+   "test_macro_f1": 0.8357871801855205,
+   "test_accuracy": 0.836,
+   "T": 1.0702390573159315
+  },
+  "ZS": {
+   "test_macro_f1": 0.7230800214822771,
+   "test_accuracy": 0.736,
+   "T": 3.9625545254148857
+  }
+ },
+ "results": {
+  "certified|conf_raw_MV|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_raw_MV|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_MV|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_MV|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_raw_LM|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_raw_LM|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_LM|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_LM|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_raw_ZS|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_raw_ZS|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_ZS|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|conf_ts_ZS|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_only_MV": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_MV|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_MV|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_only_LM": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_LM|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_LM|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_MV+SurfaceEdit|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_MV+DefinitionSwap|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_LM+SurfaceEdit|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "certified|agree_conf_LM+DefinitionSwap|perclass": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "empirical|conf_raw_MV|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "empirical|conf_raw_MV|perclass": {
+   "coverage": 0.256,
+   "overall_error": 0.015625,
+   "classes_certified": 1,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 64,
+     "errors": 1,
+     "error": 0.015625,
+     "cp_upper": 0.07198975489470939
+    }
+   },
+   "valid_coverage": 0.225
+  },
+  "empirical|conf_ts_MV|global": {
+   "coverage": 0.0,
+   "overall_error": null,
+   "classes_certified": 0,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.0
+  },
+  "empirical|conf_ts_MV|perclass": {
+   "coverage": 0.256,
+   "overall_error": 0.015625,
+   "classes_certified": 1,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 64,
+     "errors": 1,
+     "error": 0.015625,
+     "cp_upper": 0.07198975489470939
+    }
+   },
+   "valid_coverage": 0.225
+  },
+  "empirical|conf_raw_LM|global": {
+   "coverage": 0.36,
+   "overall_error": 0.06666666666666667,
+   "classes_certified": 1,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 90,
+     "errors": 6,
+     "error": 0.06666666666666667,
+     "cp_upper": 0.127339593186046
+    }
+   },
+   "valid_coverage": 0.325
+  },
+  "empirical|conf_raw_LM|perclass": {
+   "coverage": 0.424,
+   "overall_error": 0.0660377358490566,
+   "classes_certified": 2,
+   "classes_over_5pct": 2,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 16,
+     "errors": 1,
+     "error": 0.0625,
+     "cp_upper": 0.2639573972885685
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 90,
+     "errors": 6,
+     "error": 0.06666666666666667,
+     "cp_upper": 0.127339593186046
+    }
+   },
+   "valid_coverage": 0.425
+  },
+  "empirical|conf_ts_LM|global": {
+   "coverage": 0.36,
+   "overall_error": 0.06666666666666667,
+   "classes_certified": 1,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 90,
+     "errors": 6,
+     "error": 0.06666666666666667,
+     "cp_upper": 0.127339593186046
+    }
+   },
+   "valid_coverage": 0.325
+  },
+  "empirical|conf_ts_LM|perclass": {
+   "coverage": 0.424,
+   "overall_error": 0.0660377358490566,
+   "classes_certified": 2,
+   "classes_over_5pct": 2,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 16,
+     "errors": 1,
+     "error": 0.0625,
+     "cp_upper": 0.2639573972885685
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 90,
+     "errors": 6,
+     "error": 0.06666666666666667,
+     "cp_upper": 0.127339593186046
+    }
+   },
+   "valid_coverage": 0.425
+  },
+  "empirical|conf_raw_ZS|global": {
+   "coverage": 0.088,
+   "overall_error": 0.13636363636363635,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 21,
+     "errors": 3,
+     "error": 0.14285714285714285,
+     "cp_upper": 0.3292110194625513
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 1,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.95
+    }
+   },
+   "valid_coverage": 0.1
+  },
+  "empirical|conf_raw_ZS|perclass": {
+   "coverage": 0.256,
+   "overall_error": 0.09375,
+   "classes_certified": 2,
+   "classes_over_5pct": 2,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 21,
+     "errors": 3,
+     "error": 0.14285714285714285,
+     "cp_upper": 0.3292110194625513
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 43,
+     "errors": 3,
+     "error": 0.06976744186046512,
+     "cp_upper": 0.17056312688838482
+    }
+   },
+   "valid_coverage": 0.26666666666666666
+  },
+  "empirical|conf_ts_ZS|global": {
+   "coverage": 0.088,
+   "overall_error": 0.13636363636363635,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 21,
+     "errors": 3,
+     "error": 0.14285714285714285,
+     "cp_upper": 0.3292110194625513
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 1,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.95
+    }
+   },
+   "valid_coverage": 0.1
+  },
+  "empirical|conf_ts_ZS|perclass": {
+   "coverage": 0.256,
+   "overall_error": 0.09375,
+   "classes_certified": 2,
+   "classes_over_5pct": 2,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 21,
+     "errors": 3,
+     "error": 0.14285714285714285,
+     "cp_upper": 0.3292110194625513
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 43,
+     "errors": 3,
+     "error": 0.06976744186046512,
+     "cp_upper": 0.17056312688838482
+    }
+   },
+   "valid_coverage": 0.26666666666666666
+  },
+  "empirical|agree_only_MV": {
+   "coverage": 0.6,
+   "overall_error": 0.08,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 118,
+     "errors": 12,
+     "error": 0.1016949152542373,
+     "cp_upper": 0.15955712222189844
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 32,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.08936819898626475
+    }
+   },
+   "valid_coverage": 0.525
+  },
+  "empirical|agree_conf_MV|global": {
+   "coverage": 0.6,
+   "overall_error": 0.08,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 118,
+     "errors": 12,
+     "error": 0.1016949152542373,
+     "cp_upper": 0.15955712222189844
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 32,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.08936819898626475
+    }
+   },
+   "valid_coverage": 0.525
+  },
+  "empirical|agree_conf_MV|perclass": {
+   "coverage": 0.584,
+   "overall_error": 0.06164383561643835,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 114,
+     "errors": 9,
+     "error": 0.07894736842105263,
+     "cp_upper": 0.13371956224800874
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 32,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.08936819898626475
+    }
+   },
+   "valid_coverage": 0.525
+  },
+  "empirical|agree_only_LM": {
+   "coverage": 0.364,
+   "overall_error": 0.03296703296703297,
+   "classes_certified": 1,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 91,
+     "errors": 3,
+     "error": 0.03296703296703297,
+     "cp_upper": 0.0830022685421279
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.2916666666666667
+  },
+  "empirical|agree_conf_LM|global": {
+   "coverage": 0.364,
+   "overall_error": 0.03296703296703297,
+   "classes_certified": 1,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 91,
+     "errors": 3,
+     "error": 0.03296703296703297,
+     "cp_upper": 0.0830022685421279
+    },
+    "1": {
+     "certified_on_valid": false,
+     "n": 0,
+     "errors": 0,
+     "error": null,
+     "cp_upper": null
+    }
+   },
+   "valid_coverage": 0.2916666666666667
+  },
+  "empirical|agree_conf_LM|perclass": {
+   "coverage": 0.528,
+   "overall_error": 0.022727272727272728,
+   "classes_certified": 2,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 86,
+     "errors": 3,
+     "error": 0.03488372093023256,
+     "cp_upper": 0.08769393044870383
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 46,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.06304930167405448
+    }
+   },
+   "valid_coverage": 0.4
+  },
+  "empirical|agree_conf_MV+SurfaceEdit|perclass": {
+   "coverage": 0.556,
+   "overall_error": 0.06474820143884892,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 114,
+     "errors": 9,
+     "error": 0.07894736842105263,
+     "cp_upper": 0.13371956224800874
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 25,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.1129281450068432
+    }
+   },
+   "valid_coverage": 0.5166666666666667
+  },
+  "empirical|agree_conf_MV+DefinitionSwap|perclass": {
+   "coverage": 0.5,
+   "overall_error": 0.064,
+   "classes_certified": 2,
+   "classes_over_5pct": 1,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 98,
+     "errors": 8,
+     "error": 0.08163265306122448,
+     "cp_upper": 0.14247235954703621
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 27,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.10501923017634426
+    }
+   },
+   "valid_coverage": 0.4666666666666667
+  },
+  "empirical|agree_conf_LM+SurfaceEdit|perclass": {
+   "coverage": 0.504,
+   "overall_error": 0.023809523809523808,
+   "classes_certified": 2,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 86,
+     "errors": 3,
+     "error": 0.03488372093023256,
+     "cp_upper": 0.08769393044870383
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 40,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.07215752450551455
+    }
+   },
+   "valid_coverage": 0.39166666666666666
+  },
+  "empirical|agree_conf_LM+DefinitionSwap|perclass": {
+   "coverage": 0.464,
+   "overall_error": 0.02586206896551724,
+   "classes_certified": 2,
+   "classes_over_5pct": 0,
+   "per_class": {
+    "0": {
+     "certified_on_valid": true,
+     "n": 72,
+     "errors": 3,
+     "error": 0.041666666666666664,
+     "cp_upper": 0.10418040977929793
+    },
+    "1": {
+     "certified_on_valid": true,
+     "n": 44,
+     "errors": 0,
+     "error": 0.0,
+     "cp_upper": 0.06581877114493394
+    }
+   },
+   "valid_coverage": 0.35
+  }
+ },
+ "seconds": 8.601042985916138
+}

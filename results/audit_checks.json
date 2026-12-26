@@ -1,0 +1,30 @@
+{
+ "trec": {
+  "unipolar_lfs": 68,
+  "M": 68,
+  "pairs_nmi_1": 216,
+  "of_which_different_classes": 127
+ },
+ "semeval": {
+  "unipolar_lfs": 164,
+  "M": 164,
+  "pairs_nmi_1": 7,
+  "of_which_different_classes": 3
+ },
+ "per_branch_argmax_flip": {
+  "before": [
+   [
+    0.33,
+    0.31,
+    0.36
+   ]
+  ],
+  "after": [
+   [
+    0.417,
+    0.223,
+    0.36
+   ]
+  ]
+ }
+}

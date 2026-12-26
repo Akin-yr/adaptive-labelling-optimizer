@@ -1,15 +1,15 @@
 import numpy as np
 import pytest
 
-from calibrator import (
+from src.calibrator import (
     apply_temperature_scaling,
     compute_brier_score,
     compute_ece,
     fit_temperature,
 )
-from optimizer import run_adaptive_mo
-from profiler import profile_matrix
-from router import route_and_aggregate
+from src.optimizer import run_adaptive_mo
+from src.profiler import profile_matrix
+from src.router import route_and_aggregate
 
 
 @pytest.fixture

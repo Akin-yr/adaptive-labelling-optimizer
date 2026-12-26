@@ -1,0 +1,64 @@
+{
+ "environment": "Claude sandbox container (NOT a GitHub Actions runner)",
+ "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.39",
+ "python": "3.14.2",
+ "cpu_count": 1,
+ "ram_gb": 4,
+ "gpu": null,
+ "libs": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "snorkel": "0.10.0",
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3",
+  "safetensors": "0.8.0"
+ },
+ "api_keys_found": [],
+ "unavailable": [
+  "huggingface.co (DNS blocked)",
+  "any LLM API",
+  "generative SLM",
+  "ReverseCheck diagnostic (needs NLI/LLM)",
+  "GPU"
+ ],
+ "independent_source": {
+  "model": "all-MiniLM-L6-v2 cosine zero-shot",
+  "from": "npm @lat.md/embed-minilm-fp16@0.1.1 (third-party repackaging, weights not compared with the Hugging Face original)",
+  "weights_sha256": "6638f625a0a60bdaa1e34c5fee0a17c705f13b98b43a7973e9d366106a55273d"
+ },
+ "seeds_run_a": [
+  0,
+  1,
+  2,
+  3,
+  42
+ ],
+ "seed_run_b_labelmodel": 42,
+ "run_b_subsample": "agnews and any split >2000 rows: fixed rng(0) subsample of 2000; chemprot, sms, trec, youtube, semeval full",
+ "run_b_completed": [
+  "agnews",
+  "semeval",
+  "youtube",
+  "trec",
+  "chemprot",
+  "sms"
+ ],
+ "run_a_seconds": {
+  "semeval": 77.78376483917236,
+  "trec": 28.663698196411133,
+  "agnews": 8.310100078582764,
+  "youtube": 8.190704822540283,
+  "sms": 11.487140655517578,
+  "chemprot": 19.0693199634552
+ },
+ "run_b_seconds": {
+  "agnews": 92.32471418380737,
+  "semeval": 59.04907989501953,
+  "youtube": 8.601042985916138,
+  "trec": 7.327419281005859,
+  "chemprot": 91.62295246124268,
+  "sms": 15.154098510742188
+ }
+}

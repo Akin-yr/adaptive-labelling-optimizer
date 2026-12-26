@@ -190,9 +190,14 @@ def route_and_aggregate(
     alpha: float = 1.0,
     eps: float = 1e-6,
     kept_lf_indices: np.ndarray | None = None,
+    state: dict | None = None,
+    merge: str = "legacy",
 ) -> dict:
     """End-to-end routing and aggregation pipeline on a profiled label matrix."""
     K = int(profile["K"])
+
+    if state is not None:
+        return apply_router(L, state, label_model_fn=label_model_fn, merge=merge)
 
     # Prefer mean causal scores when available; fall back to LF coverage
     scores = profile.get("mean_causal_scores")
@@ -264,3 +269,50 @@ def route_and_aggregate(
         "prior": prior,
         "all_abstain_mask": is_all_abstain,
     }
+
+
+def fit_router(L_train, K, profile, min_active_lfs=2, min_support=5, tau_cond=1e3,
+               alpha=1.0, eps=1e-6, prune=True):
+    """Freeze every label-free routing decision on the TRAIN matrix."""
+    scores = profile.get("mean_causal_scores")
+    if scores is None:
+        scores = profile["coverage_per_lf"]
+    if prune:
+        kept = prune_correlated_lfs(L_train, K, profile["nmi_matrix"], scores,
+                                    min_active_lfs=min_active_lfs, eps=eps)
+    else:
+        kept = np.arange(L_train.shape[1])
+    head, tail = route_classes(profile["cond_per_class"], profile["active_lfs_per_class"],
+                               profile["class_supports"], tau_cond=tau_cond,
+                               min_active_lfs=min_active_lfs, min_support=min_support)
+    return {"K": int(K), "kept_lf_indices": kept, "head_classes": head, "tail_classes": tail,
+            "weights": scores[kept], "prior": compute_class_prior(profile["class_supports"], alpha)}
+
+
+def apply_router(L, state, label_model_fn=None, merge="legacy"):
+    """Apply a train-fitted router state.
+
+    merge="legacy": original rule (tail vote renormalised to mass 1, then added to the
+    LabelModel's partial head mass). merge="mass_preserving": the tail vote only
+    redistributes the mass the LabelModel already puts on the tail classes.
+    """
+    K, kept = state["K"], state["kept_lf_indices"]
+    head, tail, prior = state["head_classes"], state["tail_classes"], state["prior"]
+    L_pruned = L[:, kept]
+    probs_tail, has_tail = fit_predict_tail_weighted_vote(L_pruned, K, tail, state["weights"])
+    probs_head = None
+    if head.size > 0 and label_model_fn is not None:
+        probs_head = label_model_fn(L_pruned)
+    if merge == "legacy" or probs_head is None:
+        merged = merge_head_tail_probs(probs_head, probs_tail, head, tail, prior)
+    elif merge == "mass_preserving":
+        merged = probs_head.copy()
+        if tail.size > 0:
+            mass = probs_head[:, tail].sum(axis=1)
+            merged[np.ix_(has_tail, tail)] = probs_tail[np.ix_(has_tail, tail)] * mass[has_tail, None]
+    else:
+        raise ValueError(f"unknown merge rule: {merge}")
+    final, all_abstain = apply_all_abstain_fallback(L_pruned, merged, prior)
+    return {"kept_lf_indices": kept, "L_pruned": L_pruned, "head_classes": head,
+            "tail_classes": tail, "probs": final, "prior": prior,
+            "all_abstain_mask": all_abstain}

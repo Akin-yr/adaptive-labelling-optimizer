@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage{booktabs,graphicx}
+\title{Auditing an Adaptive Aggregator for Weak Supervision: Negative Results}
+\author{DRAFT --- author list and affiliation to be completed}\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We audit a proposed adaptive aggregation pipeline on six WRENCH label matrices. A headline SemEval deficit of the Snorkel LabelModel largely disappears with 500 epochs. The adaptive router, after wiring fixes, has lower mean Macro-F1 than the 500-epoch LabelModel on all six datasets; with its pruning step switched off it ties on three, is higher on TREC and lower on SMS and ChemProt, so much of the loss comes from pruning. For auto-accepting labels at 5\% per-class risk with a 95\% bound, the validation splits are mostly too small to certify anything.
+\end{abstract}
+\section{Motivation}
+Raw aggregator confidence is often miscalibrated, so a threshold on it has no guaranteed meaning. A second, independent source (a language model) is not automatically better: it brings its own errors, and any gain must be shown at a fixed risk level.
+\section{Hypotheses that failed}
+\textbf{SemEval deficit:} LabelModel Macro-F1 is $0.661\pm0.043$ at 100 epochs and $0.708\pm0.002$ at 500; Majority Vote (MV) is 0.714. More epochs do not help everywhere: on TREC they lower it from 0.461 to 0.357.
+\textbf{Conditioning as validation:} for positive semidefinite $O$, a principal submatrix has $\lambda_{\max}$ no larger and $\lambda_{\min}$ no smaller (Cauchy interlacing), so $\kappa$ cannot increase when an LF is deleted; a $\kappa$-based accept test is vacuous.
+\textbf{NMI pruning:} two LFs that are each constant on co-voted rows get NMI $=1$ even when they vote different classes.
+\textbf{Temperature scaling:} per-group scaling and mass-preserving per-branch scaling can both change the predicted class.
+\textbf{Implementation:} the committed runner did not execute; routing was refitted separately on validation and test.
+The span-masking CausalScore was never implemented, so this study says nothing about whether it works.
+\section{Run A}
+Seeds 0,1,2,3,42; all test rows (all-abstain rows predict class 0); 15-bin ECE. AMO is the corrected adaptive router with the original pruning and merge rules.
+\begin{center}\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccc}\toprule
+ & \multicolumn{4}{c}{Macro-F1} & \multicolumn{4}{c}{ECE}\\
+Dataset & MV & LM100 & LM500 & AMO & MV & MV+TS & LM500 & LM500+TS\\\midrule
+semeval & 0.714 & 0.661 & 0.708 & 0.622 & 0.224 & 0.065 & 0.420 & 0.169 \\
+trec & 0.474 & 0.461 & 0.357 & 0.211 & 0.319 & 0.102 & 0.186 & 0.241 \\
+agnews & 0.634 & 0.645 & 0.639 & 0.594 & 0.099 & 0.019 & 0.066 & 0.071 \\
+youtube & 0.758 & 0.831 & 0.836 & 0.696 & 0.120 & 0.034 & 0.100 & 0.102 \\
+sms & 0.493 & 0.504 & 0.520 & 0.489 & 0.292 & 0.269 & 0.297 & 0.301 \\
+chemprot & 0.436 & 0.423 & 0.455 & 0.395 & 0.194 & 0.021 & 0.175 & 0.173 \\
+\bottomrule\end{tabular}}\end{center}
+Paired test-set bootstrap (seed 42, 95\%) for LM500 minus MV: SemEval [$-0.012,-0.003$], TREC [$-0.148,-0.092$], AG News [0.002, 0.009], YouTube [0.015, 0.142]; SMS and ChemProt include zero. Temperature scaling fitted on the full validation split helps MV calibration consistently, but not LM500 on every dataset.
+Ablation without pruning, Macro-F1: SemEval 0.708, TREC 0.421, AG News 0.639, YouTube 0.836, SMS 0.492, ChemProt 0.420.
+\section{Run B: triage}
+Sources: the WRENCH LFs (MV or LM500) and all-MiniLM-L6-v2 zero-shot similarity to label descriptions. This is an embedding model, not a generative SLM. A predicted class is auto-accepted only if the one-sided Clopper--Pearson 95\% upper bound on its validation error is at most 5\% (fixed-sequence threshold search). This needs at least 59 accepted validation rows per class even with zero errors. Guarantees are per class, not simultaneous; global-threshold variants reuse validation data and are only approximate. The ``empirical'' column drops the bound and requires only observed error $\le 5\%$. Rows show the criterion with the largest validation coverage.
+\begin{center}\resizebox{\linewidth}{!}{\begin{tabular}{llclcc}\toprule
+Dataset & certified criterion & test cov. & empirical criterion & test cov. & classes $>5\%$\\\midrule
+semeval & none certifiable & 0.000 & conf\_raw\_LM/perclass & 0.453 & 2 \\
+trec & none certifiable & 0.000 & conf\_raw\_MV/perclass & 0.284 & 0 \\
+youtube & none certifiable & 0.000 & agree\_only\_MV & 0.600 & 1 \\
+sms & conf\_raw\_ZS/perclass & 0.156 & conf\_raw\_ZS/perclass & 0.716 & 1 \\
+chemprot & none certifiable & 0.000 & agree\_conf\_MV/perclass & 0.031 & 2 \\
+agnews & \multicolumn{5}{l}{not completed (time limit)} \\
+\bottomrule\end{tabular}}\end{center}
+No criterion wins across datasets. The only certified acceptance among these best rows is on SMS (one class). The perturbation diagnostics only remove rows and showed no basis for being kept; ReverseCheck was not run.
+\section{Limitations and takeaways}
+The environment had one CPU, no GPU, no LLM API and no Hugging Face access; encoder weights came from a third-party npm repackaging. Label descriptions were written by an AI assistant (Claude) that may have prior knowledge of these benchmarks, and earlier project work had already looked at test splits, so test results are not pristine. Validation splits were used both to fit temperature and thresholds. AG News Run B is missing. Takeaways: report seeds and epoch sensitivity; compare against LabelModel+TS before adding machinery; budget at least several hundred labelled rows per class-rich task before promising a 5\% per-class guarantee.
+\end{document}
