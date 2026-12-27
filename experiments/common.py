@@ -7,6 +7,23 @@ DATASETS = ["semeval", "trec", "agnews", "youtube", "sms", "chemprot"]
 SEEDS = [0, 1, 2, 3, 42]
 
 
+# The TREC test split prefixes each question with its fine-grained gold label
+# ("date When was ..."). Train and valid are clean.
+TREC_TAGS = set("abb animal body city code color count country cremat currency date def desc dismed dist event exp food gr ind "
+                "instru lang letter manner money mount ord other perc period plant product reason religion speed sport state "
+                "substance symbol techmeth temp termeq title veh volsize weight word".split())
+
+
+def strip_trec_prefix(data):
+    out = []
+    for x in data:
+        tag, text = x["text"].split(" ", 1)
+        if tag not in TREC_TAGS:
+            raise ValueError(f"TREC test row without the expected label prefix: {x['text']!r}")
+        out.append({**x, "text": text})
+    return out
+
+
 def load(ds):
     base = ROOT / "data" / "classification" / ds
     names = json.loads((base / "label.json").read_text(encoding="utf-8"))
@@ -16,6 +33,8 @@ def load(ds):
         out[s] = {"L": np.array([x["weak_labels"] for x in items]),
                   "y": np.array([x["label"] for x in items]),
                   "data": [x["data"] for x in items]}
+    if ds == "trec":
+        out["test"]["data"] = strip_trec_prefix(out["test"]["data"])
     return out
 
 
