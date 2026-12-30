@@ -57,4 +57,4 @@ The second labeling source is a sentence encoder (`all-MiniLM-L6-v2`), not a gen
 
 ## AI assistance
 
-Anthropic's Claude audited and modified the code, wrote the class descriptions, ran experiments and drafted the report. In a later revision it also merged the TREC fix, reran Run A and Run B, checked the tables, ran a re-split check to confirm the reported figures, and updated the report and this README. The author takes full responsibility for verifying all code, results, citations, and final content.
+An AI assistant (Anthropic’s Claude) was used for code auditing and debugging, running experiments (including a re-split check to confirm the reported figures), writing the class descriptions, and drafting and editing this manuscript. The author takes full responsibility for verifying all code, results, citations, and final content.
