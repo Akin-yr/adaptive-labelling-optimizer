@@ -42,7 +42,7 @@ Both runs are CPU-only. They overwrite files in `results/`, and library versions
 
 ## Limitations
 
-The second labeling source is a sentence encoder (`all-MiniLM-L6-v2`), not a generative language model. The span-masking CausalScore gate and the multi-SLM generator were not implemented or evaluated.
+The second labeling source is a sentence encoder (`all-MiniLM-L6-v2`), not a generative language model.
 
 ## Citation
 
@@ -54,7 +54,6 @@ The second labeling source is a sentence encoder (`all-MiniLM-L6-v2`), not a gen
   note={Faculty of Mathematics and Computer Science, University of Science, Vietnam National University, Ho Chi Minh City}
 }
 ```
-
 ## AI assistance
 
 An AI assistant (Anthropic’s Claude) was used for code auditing and debugging, running experiments (including a re-split check to confirm the reported figures), writing the class descriptions, and drafting and editing this manuscript. The author takes full responsibility for verifying all code, results, citations, and final content.
