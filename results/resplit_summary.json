@@ -1,0 +1,302 @@
+{
+ "semeval|confidence": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "semeval|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "semeval|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "semeval|agr_conf_perclass": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "semeval|diagnostic": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "semeval|agr_minus_conf": {
+  "wins": 0,
+  "ties": 100,
+  "losses": 0
+ },
+ "trec|confidence": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.9319999999999999,
+  "q10": 0.0,
+  "q90": 0.82000000000007,
+  "splits_certifying": 10,
+  "splits_with_class_over_5pct": 7
+ },
+ "trec|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "trec|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "trec|agr_conf_perclass": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "trec|diagnostic": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "trec|agr_minus_conf": {
+  "wins": 0,
+  "ties": 90,
+  "losses": 10
+ },
+ "agnews|confidence": {
+  "splits": 100,
+  "median": 5.800000000000001,
+  "mean": 6.565499999999999,
+  "q10": 0.0,
+  "q90": 11.430000000000003,
+  "splits_certifying": 81,
+  "splits_with_class_over_5pct": 4
+ },
+ "agnews|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "agnews|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 1.7675,
+  "q10": 0.0,
+  "q90": 3.4500000000000597,
+  "splits_certifying": 11,
+  "splits_with_class_over_5pct": 0
+ },
+ "agnews|agr_conf_perclass": {
+  "splits": 100,
+  "median": 9.325,
+  "mean": 11.2985,
+  "q10": 3.4000000000000004,
+  "q90": 21.665,
+  "splits_certifying": 99,
+  "splits_with_class_over_5pct": 1
+ },
+ "agnews|diagnostic": {
+  "splits": 100,
+  "median": 9.975,
+  "mean": 11.372,
+  "q10": 3.4900000000000007,
+  "q90": 21.51,
+  "splits_certifying": 99,
+  "splits_with_class_over_5pct": 5
+ },
+ "agnews|agr_minus_conf": {
+  "wins": 70,
+  "ties": 2,
+  "losses": 28
+ },
+ "youtube|confidence": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "youtube|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.44,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 1,
+  "splits_with_class_over_5pct": 1
+ },
+ "youtube|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.436,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 1,
+  "splits_with_class_over_5pct": 1
+ },
+ "youtube|agr_conf_perclass": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.4,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 1,
+  "splits_with_class_over_5pct": 1
+ },
+ "youtube|diagnostic": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.4,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 1,
+  "splits_with_class_over_5pct": 1
+ },
+ "youtube|agr_minus_conf": {
+  "wins": 1,
+  "ties": 99,
+  "losses": 0
+ },
+ "sms|confidence": {
+  "splits": 100,
+  "median": 13.8,
+  "mean": 12.235999999999999,
+  "q10": 0.0,
+  "q90": 17.2,
+  "splits_certifying": 86,
+  "splits_with_class_over_5pct": 3
+ },
+ "sms|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "sms|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.6439999999999999,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 5,
+  "splits_with_class_over_5pct": 5
+ },
+ "sms|agr_conf_perclass": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.978,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 7,
+  "splits_with_class_over_5pct": 7
+ },
+ "sms|diagnostic": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 1.3260000000000003,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 8,
+  "splits_with_class_over_5pct": 4
+ },
+ "sms|agr_minus_conf": {
+  "wins": 2,
+  "ties": 14,
+  "losses": 84
+ },
+ "chemprot|confidence": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "chemprot|agreement": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "chemprot|agr_conf_global": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "chemprot|agr_conf_perclass": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "chemprot|diagnostic": {
+  "splits": 100,
+  "median": 0.0,
+  "mean": 0.0,
+  "q10": 0.0,
+  "q90": 0.0,
+  "splits_certifying": 0,
+  "splits_with_class_over_5pct": 0
+ },
+ "chemprot|agr_minus_conf": {
+  "wins": 0,
+  "ties": 100,
+  "losses": 0
+ }
+}

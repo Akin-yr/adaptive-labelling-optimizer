@@ -1,4 +1,4 @@
-"""
+r"""
 Đo cấu trúc ma trận $\Lambda_{\text{causal}}$: độ thưa (sparsity), độ chồng lấp (overlap), độ tương đồng cặp (NMI), và số điều kiện $\kappa(O)$ của ma trận chồng lấp.
 
 Input:
