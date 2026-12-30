@@ -36,8 +36,6 @@ We use the released WRENCH matrices~\cite{zhang2021} for SemEval (9 classes, 164
 
 \paragraph{Implementation.} The committed runner stopped with a \texttt{NameError}, and routing was refitted separately on validation and test. Both are fixed: routing is now fitted on the training matrix only.
 
-\paragraph{Not tested.} The span-masking CausalScore and the multi-SLM generator were never implemented. This study says nothing about whether they work.
-
 \section{Audited Pipeline}
 The adaptive router (AMO) is fitted on the training label matrix without gold labels, in three steps.
 \emph{Pruning}: LF pairs are visited in decreasing order of the normalized mutual information (NMI) of their co-voted rows; the LF with lower coverage is dropped if every class it votes for keeps at least two LFs and the condition number of the LF overlap matrix does not increase.
@@ -152,7 +150,6 @@ YouTube & Agr.+conf & 0.0 & 0.4 & 0.0--0.0 & 1 & 1 \\
 \item The same validation split fits the temperature and the thresholds.
 \item The best variant is picked by validation coverage among many rules, without correction for that selection.
 \item Four datasets certify nothing: SemEval (178 validation rows), TREC (500), YouTube (120) and ChemProt (1607). With 59 accepted rows needed per class, SemEval could certify at most 3 of its 9 classes even with no errors. ChemProt is not small, but its rule sources are below 50\% test accuracy, so sample size is not the only cause.
-\item The CausalScore gate and the multi-SLM generator were not implemented or evaluated. Our results are not evidence against either.
 \item All reported numbers were regenerated in one CPU environment (Python 3.12.3). Embeddings can differ slightly across machines; an earlier AG News run elsewhere differed by a few rows in the uncertified zero-shot results.
 \item \emph{Rare-F1} is identical across methods on SemEval and zero on TREC because all aggregators predict the same labels on the rare classes there: one SemEval rare class has no LF, and the TREC rare class is never predicted.
 \end{itemize}
