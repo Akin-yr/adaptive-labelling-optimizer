@@ -1,6 +1,7 @@
 # Adaptive Label Optimizer: an audit with negative results
 
-Code, results, and report for *When Does Adaptive Aggregation Help Weak Supervision? An Audit with Negative Results* ([PDF](paper/empirical_report.pdf).
+Code, results, and report for *When Does Adaptive Aggregation Help Weak Supervision? An Audit with Negative Results* ([PDF](paper/empirical_report.pdf)).
+
 **Author:** Ra Lan Do Tu Trinh, Faculty of Mathematics and Computer Science, University of Science, Vietnam National University, Ho Chi Minh City, Vietnam (`ralandotutrinh@gmail.com`).
 
 ## Main findings
