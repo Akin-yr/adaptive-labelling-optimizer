@@ -7,7 +7,7 @@ Code, results, and report for *When Does Adaptive Aggregation Help Weak Supervis
 ## Main findings
 
 - The reported SemEval gap between Snorkel LabelModel and Majority Vote mostly closes with 500 training epochs (`LM500`: `0.708 ± 0.002` vs. `MV`: `0.714`), although more epochs hurt on TREC (`0.461` to `0.357`).
-- After implementation fixes (routing fitted on training matrices only), the adaptive router scores below the plain 500-epoch LabelModel in Macro-F1 on all six datasets. Without pruning, the results are mixed.
+- After implementation fixes (routing fitted on training matrices only, corrected NMI for constant LF pairs), the adaptive router scores below the plain 500-epoch LabelModel in Macro-F1 on five of six datasets and above it on TREC, where it still trails Majority Vote. Without pruning, the results are mixed.
 - When auto-accepting labels at 5% per-class risk, no rule wins everywhere. On AG News, requiring agreement between labeling functions and an independent sentence encoder certifies 21.8% of test rows against 6.1% for the best confidence-only rule **on the released split**. Over 100 random re-splits the medians are 9.3% and 5.8% (means 11.3% and 6.6%); only 10 of 100 splits reach 21.8%. On SMS, confidence alone does better than agreement. On the released split, four datasets certify nothing.
 - The TREC test text in this repository starts with the gold fine-grained label. `experiments/common.py` strips it on load; the JSON files are left as released.
 

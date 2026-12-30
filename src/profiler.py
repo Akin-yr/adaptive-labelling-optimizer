@@ -125,6 +125,18 @@ def compute_mean_causal_scores(L: np.ndarray, causal_scores: np.ndarray | None) 
             means[j] = causal_scores[valid_j, j].mean()
     return means
 
+def lf_pair_nmi(votes_j: np.ndarray, votes_l: np.ndarray) -> float:
+    """NMI of two LFs on the rows where both vote.
+
+    If both LFs are constant there, sklearn returns 1.0 even when they vote for
+    different classes. Such a pair is not redundant, so it gets 0.
+    """
+    j_is_constant = len(np.unique(votes_j)) == 1
+    l_is_constant = len(np.unique(votes_l)) == 1
+    if j_is_constant and l_is_constant and votes_j[0] != votes_l[0]:
+        return 0.0
+    return normalized_mutual_info_score(votes_j, votes_l)
+
 def compute_nmi_matrix(L: np.ndarray) -> np.ndarray:
     """Compute symmetric (M, M) pairwise NMI matrix across LFs."""
     M = L.shape[1]
@@ -134,7 +146,7 @@ def compute_nmi_matrix(L: np.ndarray) -> np.ndarray:
         for l in range(j + 1, M):
             mask = (L[:, j] != -1) & (L[:, l] != -1)
             if mask.sum() >= 2:
-                val = normalized_mutual_info_score(L[mask, j], L[mask, l])
+                val = lf_pair_nmi(L[mask, j], L[mask, l])
                 nmi[j, l] = nmi[l, j] = val
 
     return nmi

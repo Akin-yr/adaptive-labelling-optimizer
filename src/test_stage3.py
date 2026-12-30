@@ -146,3 +146,11 @@ def test_optimizer_end_to_end(synthetic_data):
         out["probs"].argmax(axis=1),
         out["calibrated_probs"].argmax(axis=1),
     )
+
+def test_nmi_constant_lfs_voting_different_classes():
+    from src.profiler import compute_nmi_matrix
+
+    L = np.array([[0, 1, 0], [0, 1, 0], [0, 1, 0]])
+    nmi = compute_nmi_matrix(L)
+    assert nmi[0, 1] == 0.0
+    assert nmi[0, 2] == 1.0
